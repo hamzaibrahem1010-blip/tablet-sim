@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tablet Simulator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;font-family:-apple-system,'Segoe UI',sans-serif;overflow:hidden;user-select:none}
+.ipad{width:380px;height:540px;background:linear-gradient(145deg,#2a2a2a,#1a1a1a);border-radius:32px;padding:14px;box-shadow:0 25px 70px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1);position:relative;transition:all .6s cubic-bezier(.4,0,.2,1)}
+.ipad.landscape{width:540px;height:380px}
+.ipad-screen{width:100%;height:100%;background:linear-gradient(135deg,#1e3c72,#2a5298,#7e22ce);border-radius:20px;overflow:hidden;position:relative}
+.status-bar{display:flex;justify-content:space-between;padding:6px 18px;color:#fff;font-size:12px;font-weight:600;position:relative;z-index:10}
+.home-screen{padding:15px;height:calc(100% - 30px);display:flex;flex-direction:column}
+.home-screen.hidden{display:none}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:15px 0;flex:1;align-content:start}
+.app-icon{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .2s}
+.app-icon:hover{transform:scale(1.12)}
+.icon-img{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.i1{background:linear-gradient(135deg,#fa709a,#fee140)}.i2{background:linear-gradient(135deg,#667eea,#764ba2)}.i3{background:linear-gradient(135deg,#f093fb,#f5576c)}.i4{background:linear-gradient(135deg,#4facfe,#00f2fe)}.i5{background:linear-gradient(135deg,#43e97b,#38f9d7)}.i6{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}.i7{background:linear-gradient(135deg,#30cfd0,#330867)}.i8{background:linear-gradient(135deg,#ff9a9e,#fecfef)}
+.app-icon span{color:#fff;font-size:10px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dock{display:flex;justify-content:center;gap:10px;padding:10px;background:rgba(255,255,255,.12);backdrop-filter:blur(20px);border-radius:22px;margin-bottom:8px}
+.dock-icon{width:44px;height:44px;background:rgba(255,255,255,.15);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:transform .2s}
+.dock-icon:hover{transform:scale(1.15)}
+.app-view{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5}
+.app-view.hidden{display:none}
+.game-container{width:100%;height:100%;position:relative;overflow:hidden;background:linear-gradient(180deg,#ff9a56,#ff6b35)}
+.game-container.green{background:linear-gradient(180deg,#11998e,#38ef7d)}
+.game-header{position:absolute;top:40px;left:50%;transform:translateX(-50%);text-align:center;z-index:10}
+.score{font-size:48px;font-weight:bold;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.combo{font-size:20px;color:#00d4ff;font-weight:bold;text-shadow:0 0 10px #00d4ff}
+.tiles-lane{display:flex;width:100%;height:100%;position:absolute;top:0}
+.lane{flex:1;border-left:1px solid rgba(255,255,255,.1);position:relative}
+.tile{position:absolute;width:100%;height:90px;background:#1a1a2e;border-radius:4px}
+.tile.hit{background:#00d4ff!important;box-shadow:0 0 20px #00d4ff}
+.tile.miss{background:#ff0040!important}
+.hit-line{position:absolute;bottom:80px;width:100%;height:4px;background:rgba(255,255,255,.5);z-index:5}
+.back-btn{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 20px;border-radius:20px;cursor:pointer;font-size:14px;z-index:20}
+.touch-cursor{position:absolute;width:44px;height:44px;pointer-events:none;z-index:50;transform:translate(-50%,-50%);transition:left .08s ease-out,top .08s ease-out}
+.cursor-ring{position:absolute;width:100%;height:100%;border:3px solid #ff0040;border-radius:50%;animation:pulse 1.2s infinite}
+.cursor-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:#ff0040;border-radius:50%;box-shadow:0 0 10px #ff0040}
+@keyframes pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.touch-cursor.tap .cursor-ring{animation:tapAnim .3s ease-out}
+@keyframes tapAnim{0%{transform:scale(1)}50%{transform:scale(.4);background:rgba(255,0,64,.4)}100%{transform:scale(1)}}
+.touch-cursor.voice-active .cursor-ring{border-color:#0f8;animation:vpulse .6s infinite}
+.touch-cursor.voice-active .cursor-dot{background:#0f8;box-shadow:0 0 15px #0f8}
+@keyframes vpulse{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.comment-bubble{position:absolute;background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;z-index:40;pointer-events:none;backdrop-filter:blur(10px);white-space:nowrap;transition:opacity .3s;right:15px;bottom:90px}
+.comment-bubble.hidden{opacity:0}
+.notification{position:absolute;top:35px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 4px 20px rgba(0,0,0,.3);min-width:280px;transition:transform .3s,opacity .3s}
+.notification.hidden{transform:translateX(-50%) translateY(-80px);opacity:0}
+.notif-icon{font-size:24px}
+.notif-title{font-weight:bold;font-size:13px;color:#333}
+.notif-body{font-size:12px;color:#666}
+.voice-status{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#0f8;padding:8px 20px;border-radius:25px;font-size:14px;z-index:55;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px);transition:opacity .3s}
+.voice-status.hidden{opacity:0}
+.voice-dot{width:10px;height:10px;background:#0f8;border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.controls button{background:#222;color:#fff;border:1px solid #444;padding:10px 18px;border-radius:10px;cursor:pointer;font-size:14px;transition:all .2s}
+.controls button:hover{background:#333}
+.controls button.active{background:#ff0040;border-color:#ff0040}
+.controls .voice-btn{background:#0a5;border-color:#0f8}
+.controls .voice-btn.active{background:#0f8;color:#000}
+.voice-waves{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:flex-end;height:30px;z-index:55;opacity:0;transition:opacity .3s}
+.voice-waves.active{opacity:1}
+.wave-bar{width:4px;background:#0f8;border-radius:2px;animation:wave .8s ease-in-out infinite}
+.wave-bar:nth-child(1){height:10px}.wave-bar:nth-child(2){height:20px;animation-delay:.1s}.wave-bar:nth-child(3){height:30px;animation-delay:.2s}.wave-bar:nth-child(4){height:20px;animation-delay:.3s}.wave-bar:nth-child(5){height:10px;animation-delay:.4s}
+@keyframes wave{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1.2)}}
+@media(max-width:600px){.ipad{width:320px;height:460px}.ipad.landscape{width:460px;height:320px}}
+</style>
+</head>
+<body>
+<div class="ipad" id="ipad">
+<div class="ipad-screen" id="screen">
+<div class="status-bar"><span id="clock">٧:٢٣</span><span>📶 🔋</span></div>
+<div class="home-screen" id="homeScreen">
+<div class="app-grid">
+<div class="app-icon" data-app="mt"><div class="icon-img i1">🎹</div><span>Magic Tiles 3</span></div>
+<div class="app-icon"><div class="icon-img i2">⚙️</div><span>الإعدادات</span></div>
+<div class="app-icon"><div class="icon-img i3">🖼️</div><span>الصور</span></div>
+<div class="app-icon"><div class="icon-img i4">📷</div><span>الكاميرا</span></div>
+<div class="app-icon"><div class="icon-img i5">💬</div><span>الرسائل</span></div>
+<div class="app-icon"><div class="icon-img i6">🎵</div><span>الموسيقى</span></div>
+<div class="app-icon"><div class="icon-img i7">🌐</div><span>المتصفح</span></div>
+<div class="app-icon"><div class="icon-img i8">📧</div><span>البريد</span></div>
+</div>
+<div class="dock"><div class="dock-icon">⚙️</div><div class="dock-icon">📁</div><div class="dock-icon">🎨</div><div class="dock-icon">🎵</div><div class="dock-icon">📱</div><div class="dock-icon">🌐</div><div class="dock-icon">📧</div></div>
+</div>
+<div class="app-view hidden" id="mtApp">
+<div class="game-container" id="gameContainer">
+<div class="game-header"><span class="score" id="score">0</span><span class="combo" id="combo"></span></div>
+<div class="tiles-lane"><div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div></div>
+<div class="hit-line"></div>
+</div>
+<button class="back-btn" id="backBtn">← رجوع</button>
+</div>
+<div class="touch-cursor" id="touchCursor"><div class="cursor-ring"></div><div class="cursor-dot"></div></div>
+<div class="voice-waves" id="voiceWaves"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+<div class="voice-status hidden" id="voiceStatus"><div class="voice-dot"></div><span id="voiceStatusText">جاري الاستماع...</span></div>
+<div class="comment-bubble hidden" id="commentBubble"><span id="commentText"></span></div>
+<div class="notification hidden" id="notification"><div class="notif-icon" id="notifIcon">🔔</div><div><div class="notif-title" id="notifTitle"></div><div class="notif-body" id="notifBody"></div></div></div>
+</div>
+</div>
+<div class="controls">
+<button id="voiceBtn" class="voice-btn">🎙️ عبده</button>
+<button id="rotateBtn">🔄 تدوير</button>
+<button id="autoPlayBtn">▶️ تلقائي</button>
+<button id="homeBtn">🏠 الرئيسية</button>
+</div>
+<script>
+const ipad=document.getElementById('ipad'),screen=document.getElementById('screen'),homeScreen=document.getElementById('homeScreen'),mtApp=document.getElementById('mtApp'),touchCursor=document.getElementById('touchCursor'),commentBubble=document.getElementById('commentBubble'),commentText=document.getElementById('commentText'),notification=document.getElementById('notification'),scoreEl=document.getElementById('score'),comboEl=document.getElementById('combo'),voiceBtn=document.getElementById('voiceBtn'),voiceStatus=document.getElementById('voiceStatus'),voiceStatusText=document.getElementById('voiceStatusText'),voiceWaves=document.getElementById('voiceWaves');
+let score=0,combo=0,isAutoPlay=false,isVoiceActive=false,gameInterval=null,tiles=[],cursorX=190,cursorY=270,targetX=190,targetY=270,recognition=null,wakeWord=false,wakeTimeout=null;
+function animateCursor(){cursorX+=(targetX-cursorX)*.12;cursorY+=(targetY-cursorY)*.12;touchCursor.style.left=cursorX+'px';touchCursor.style.top=cursorY+'px';requestAnimationFrame(animateCursor)}
+animateCursor();
+screen.addEventListener('mousemove',e=>{const r=screen.getBoundingClientRect();targetX=e.clientX-r.left;targetY=e.clientY-r.top});
+screen.addEventListener('touchmove',e=>{e.preventDefault();const r=screen.getBoundingClientRect();targetX=e.touches[0].clientX-r.left;targetY=e.touches[0].clientY-r.top},{passive:false});
+function tapAt(x,y){touchCursor.style.left=x+'px';touchCursor.style.top=y+'px';cursorX=x;cursorY=y;touchCursor.classList.add('tap');setTimeout(()=>touchCursor.classList.remove('tap'),300)}
+screen.addEventListener('click',e=>{const r=screen.getBoundingClientRect();tapAt(e.clientX-r.left,e.clientY-r.top)});
+document.querySelectorAll('.app-icon').forEach(icon=>{icon.addEventListener('click',()=>{if(icon.dataset.app==='mt')openApp('mtApp');else showComment('قيد التطوير 🚧')})});
+function openApp(id){homeScreen.classList.add('hidden');document.getElementById(id).classList.remove('hidden');if(id==='mtApp')startGame()}
+function goHome(){mtApp.classList.add('hidden');homeScreen.classList.remove('hidden');stopGame()}
+document.getElementById('backBtn').addEventListener('click',goHome);
+document.getElementById('homeBtn').addEventListener('click',goHome);
+document.getElementById('rotateBtn').addEventListener('click',()=>{ipad.classList.toggle('landscape');showComment(ipad.classList.contains('landscape')?'أفقي 🔄':'عمودي 📱')});
+document.getElementById('autoPlayBtn').addEventListener('click',function(){isAutoPlay=!isAutoPlay;this.classList.toggle('active');this.textContent=isAutoPlay?'⏸️ إيقاف':'▶️ تلقائي';if(isAutoPlay)autoPlayLoop()});
+function autoPlayLoop(){if(!isAutoPlay)return;const lanes=document.querySelectorAll('.lane');if(lanes.length===0){setTimeout(autoPlayLoop,500);return}const l=Math.floor(Math.random()*4),lane=lanes[l],sr=screen.getBoundingClientRect(),lr=lane.getBoundingClientRect();const x=lr.left-sr.left+lr.width/2,y=lr.bottom-sr.bottom-120;targetX=x;targetY=y;setTimeout(()=>{tapAt(x,y);handleTap(l)},150);setTimeout(autoPlayLoop,350+Math.random()*300)}
+voiceBtn.addEventListener('click',()=>{isVoiceActive?stopVoice():startVoice()});
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){showComment('استخدم Chrome 🌐');return}recognition=new SR();recognition.lang='ar-SA';recognition.continuous=true;recognition.interimResults=true;recognition.onstart=()=>{isVoiceActive=true;voiceBtn.classList.add('active');voiceBtn.textContent='🔴 إيقاف';voiceStatus.classList.remove('hidden');voiceWaves.classList.add('active');touchCursor.classList.add('voice-active');voiceStatusText.textContent='🎙️ قل "عبده" ثم الأمر';showComment('🎙️ أنا جاهز! قل "عبده"')};recognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;const text=t.toLowerCase().trim();voiceStatusText.textContent='🎤 "'+text+'"';if(text.includes('عبده')||text.includes('عبدو')||text.includes('abdo')){wakeWord=true;respondWake();if(wakeTimeout)clearTimeout(wakeTimeout);wakeTimeout=setTimeout(()=>{wakeWord=false},5000);return}if(wakeWord){processCommand(text);wakeWord=false}};recognition.onerror=e=>{if(e.error==='not-allowed'){showComment('❌ اسمح بالمايكروفون');stopVoice()}else if(e.error==='no-speech')voiceStatusText.textContent='🎙️ قل "عبده"'};recognition.onend=()=>{if(isVoiceActive)try{recognition.start()}catch(e){}};try{recognition.start()}catch(e){showComment('خطأ في الاستماع')}}
+function stopVoice(){isVoiceActive=false;wakeWord=false;voiceBtn.classList.remove('active');voiceBtn.textContent='🎙️ عبده';voiceStatus.classList.add('hidden');voiceWaves.classList.remove('active');touchCursor.classList.remove('voice-active');if(recognition){recognition.stop();recognition=null}if(wakeTimeout)clearTimeout(wakeTimeout)}
+function respondWake(){targetX=screen.offsetWidth/2;targetY=screen.offsetHeight/2;setTimeout(()=>tapAt(targetX,targetY),200);const r=['🫡 لبيك! أنا هنا','✅ حاضر! آمرني','🎯 عبده موجود!','💪 أنا جاهز!','⚡ تفضل!'];showComment(r[Math.floor(Math.random()*r.length)]);touchCursor.style.transform='translate(-50%,-50%) scale(2)';setTimeout(()=>{touchCursor.style.transform='translate(-50%,-50%) scale(1)'},400)}
+function processCommand(text){if(text.includes('لعبة')||text.includes('tiles')||text.includes('بلاي')){openApp('mtApp');showComment('🎹 فتح اللعبة!')}else if(text.includes('رئيسية')||text.includes('home')||text.includes('رجوع')){goHome();showComment('🏠 الرئيسية')}else if(text.includes('دور')||text.includes('قلب')||text.includes('لف')){ipad.classList.toggle('landscape');showComment('🔄 تم التدوير!')}else if(text.includes('شغل')||text.includes('تلقائي')||text.includes('ابدأ')){if(!isAutoPlay){isAutoPlay=true;document.getElementById('autoPlayBtn').classList.add('active');document.getElementById('autoPlayBtn').textContent='⏸️ إيقاف';autoPlayLoop()}showComment('▶️ تشغيل!')}else if(text.includes('وقف')||text.includes('stop')){isAutoPlay=false;document.getElementById('autoPlayBtn').classList.remove('active');document.getElementById('autoPlayBtn').textContent='▶️ تلقائي';showComment('⏸️ إيقاف')}else if(text.includes('اضغط')||text.includes('tap')){tapAt(cursorX+(Math.random()-.5)*100,cursorY+(Math.random()-.5)*100);showComment('👆 تم الضغط!')}else if(text.includes('مرحبا')||text.includes('هلا')||text.includes('أهلا')){showComment('👋 هلا فيك!')}else if(text.includes('اسكت')||text.includes('كفى')){stopVoice();showComment('🤫 تم الإيقاف')}else showComment('🤔 ما فهمت...')}
+function startGame(){score=0;combo=0;updateScore();tiles=[];document.querySelectorAll('.tile').forEach(t=>t.remove());const c=document.getElementById('gameContainer');c.classList.toggle('green',Math.random()>.5);gameInterval=setInterval(gameLoop,16);spawnTile()}
+function stopGame(){clearInterval(gameInterval)}
+function spawnTile(){if(!gameInterval)return;const l=Math.floor(Math.random()*4),lane=document.querySelectorAll('.lane')[l],tile=document.createElement('div');tile.className='tile';tile.style.top='-100px';tile.dataset.lane=l;tile.dataset.hit='false';lane.appendChild(tile);tiles.push({el:tile,lane:l,y:-100});setTimeout(spawnTile,500+Math.random()*500)}
+function gameLoop(){const h=screen.offsetHeight;tiles.forEach((t,i)=>{t.y+=3;t.el.style.top=t.y+'px';if(t.y>h&&t.el.dataset.hit==='false'){t.el.classList.add('miss');combo=0;updateScore();setTimeout(()=>t.el.remove(),300)}if(t.y>h+120){if(t.el.parentNode)t.el.remove();tiles.splice(i,1)}})}
+function handleTap(l){const hitY=screen.offsetHeight-170;const t=tiles.find(t=>t.lane===l&&Math.abs(t.y-hitY)<130&&t.el.dataset.hit==='false');if(t){t.el.dataset.hit='true';t.el.classList.add('hit');combo++;score+=10+combo;updateScore();if(combo>2&&combo%5===0)showComment(getRandomComment());setTimeout(()=>{if(t.el.parentNode)t.el.remove()},200)}}
+function updateScore(){scoreEl.textContent=score;comboEl.textContent=combo>2?combo+' COOL!':''}
+document.querySelectorAll('.lane').forEach(l=>l.addEventListener('click',()=>handleTap(parseInt(l.dataset.lane))));
+const comments=['ولك لا تقاااارن يا جاهل...','ولك قوت به على ايدك قوت','يسلمو 🔥','رائع!','ماشاء الله','استمر! 💪','أحسنت 👏','ممتاز ⭐','قوي! 💯'];
+function showComment(text){commentText.textContent=text;commentBubble.classList.remove('hidden');setTimeout(()=>commentBubble.classList.add('hidden'),2500)}
+function getRandomComment(){return comments[Math.floor(Math.random()*comments.length)]}
+function showNotification(title,body,icon){document.getElementById('notifTitle').textContent=title;document.getElementById('notifBody').textContent=body;document.getElementById('notifIcon').textContent=icon;notification.classList.remove('hidden');setTimeout(()=>notification.classList.add('hidden'),4000)}
+const notifList=[{t:'Free Secret. #locket',b:'غريث: ...',i:'🔒'},{t:'wehdat_79',b:'Mahmod Ayash +10 رسائل',i:'📱'},{t:'Instagram',b:'لديك 3 إشعارات',i:'📸'},{t:'WhatsApp',b:'أحمد: وينك؟',i:'💬'}];
+setInterval(()=>{if(Math.random()>.6){const n=notifList[Math.floor(Math.random()*notifList.length)];showNotification(n.t,n.b,n.i)}},10000);
+function updateClock(){const now=new Date(),ar=n=>n.toString().split('').map(d=>'٠١٢٣٤٥٦٧٨٩'[parseInt(d)]).join('');document.getElementById('clock').textContent=ar(now.getHours())+':'+ar(now.getMinutes().toString().padStart(2,'0'))}
+updateClock();setInterval(updateClock,1000);
+setTimeout(()=>showComment('🎙️ اضغط "عبده" للتحكم بالصوت!'),1500);
+</script>
+</body>
+</html>
